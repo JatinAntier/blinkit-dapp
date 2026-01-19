@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Vendor {
+  id            String    @id @default(uuid())
+  chainId       Int
+  vendorId      String
+  owner         String
+  metadataURI   String
+  name          String
+  description   String?
+  logo          String?
+  address       String?
+  phone         String?
+  email         String?
+  categories    String[]
+  active        Boolean   @default(true)
+  registeredAt  DateTime
+  totalOrders   Int       @default(0)
+  totalRevenue  String    @default("0")
+  
+  products      Product[]
+  orders        Order[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([chainId, vendorId])
+  @@index([owner])
+  @@index([active])
+}
+
+model Product {
+  id            String    @id @default(uuid())
+  chainId       Int
+  productId     String
+  vendorId      String
+  vendor        Vendor    @relation(fields: [vendorDbId], references: [id])
+  vendorDbId    String
+  
+  metadataURI   String
+  name          String
+  description   String?
+  image         String?
+  category      String?
+  unit          String?
+  weight        String?
+  
+  price         String
+  stock         Int
+  available     Boolean   @default(true)
+  
+  productCreatedAt DateTime
+  productUpdatedAt DateTime
+  
+  orderItems    OrderItem[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([chainId, productId])
+  @@index([vendorId])
+  @@index([available])
+  @@index([category])
+}
+
+model Order {
+  id                  String      @id @default(uuid())
+  chainId             Int
+  orderId             String
+  buyer               String
+  vendorId            String
+  vendor              Vendor      @relation(fields: [vendorDbId], references: [id])
+  vendorDbId          String
+  
+  totalAmount         String
+  platformFee         String
+  vendorAmount        String
+  status              Int         @default(0)
+  
+  deliveryMetadataURI String
+  deliveryAddress     String?
+  deliveryCity        String?
+  deliveryState       String?
+  deliveryZipCode     String?
+  deliveryPhone       String?
+  deliveryInstructions String?
+  
+  orderCreatedAt      DateTime
+  orderUpdatedAt      DateTime
+  
+  items               OrderItem[]
+  
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  @@unique([chainId, orderId])
+  @@index([buyer])
+  @@index([vendorId])
+  @@index([status])
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId     String
+  product     Product  @relation(fields: [productId], references: [id])
+  productId   String
+  
+  quantity    Int
+  price       String
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model EventLog {
+  id            String   @id @default(uuid())
+  chainId       Int
+  blockNumber   Int
+  transactionHash String
+  eventName     String
+  contractAddress String
+  data          Json
+  
+  processed     Boolean  @default(false)
+  
+  createdAt     DateTime @default(now())
+
+  @@index([chainId, blockNumber])
+  @@index([eventName])
+  @@index([processed])
+}

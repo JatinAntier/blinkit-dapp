@@ -1,0 +1,32 @@
+{
+  "name": "blinkit-dapp",
+  "version": "1.0.0",
+  "description": "Decentralized grocery delivery platform",
+  "private": true,
+  "workspaces": [
+    "contracts",
+    "backend",
+    "frontend",
+    "shared"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm install --workspaces",
+    "dev:contracts": "cd contracts && npm run node",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:contracts": "cd contracts && npm run compile",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend && npm run build",
+    "deploy:local": "cd contracts && npm run deploy:local",
+    "deploy:sepolia": "cd contracts && npm run deploy:sepolia"
+  },
+  "keywords": [
+    "web3",
+    "dapp",
+    "blockchain",
+    "grocery",
+    "delivery"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}
